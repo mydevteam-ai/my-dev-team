@@ -12,6 +12,7 @@ def test_get_valid_providers_reads_config():
     providers = get_valid_providers()
     assert 'ollama' in providers
     assert 'anthropic' in providers
+    assert 'kimi' in providers
 
 
 def test_get_valid_providers_returns_empty_on_error(monkeypatch):
@@ -232,6 +233,19 @@ def test_instantiate_zai_uses_env(monkeypatch):
     factory = LLMFactory('zai')
     factory._instantiate({'id': 'glm-5.3'}, 'zai', 0.2, node_name='n', json_mode=False)
     assert captured['base_url'] == 'https://api.z.ai/api/paas/v4'
+
+
+def test_instantiate_kimi_uses_env_and_omits_fixed_sampling(monkeypatch):
+    captured = _install_fake_module(monkeypatch, 'langchain_openai', 'ChatOpenAI')
+    monkeypatch.setenv('MOONSHOT_API_KEY', 'secret')
+    factory = LLMFactory('kimi')
+    factory._instantiate(
+        {'id': 'kimi-k3'}, 'kimi', 0.2, node_name='n', json_mode=False, top_p=0.8
+    )
+    assert captured['api_key'] == 'secret'
+    assert captured['base_url'] == 'https://api.moonshot.ai/v1'
+    assert 'temperature' not in captured
+    assert 'top_p' not in captured
 
 
 def test_instantiate_grok_uses_env(monkeypatch):

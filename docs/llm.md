@@ -301,6 +301,28 @@ Gemini 3.7 controls its own sampling configuration, so the integration omits
 
 ---
 
+## kimi
+
+**Package:** `pip install "my-dev-team[openai]"` (uses OpenAI-compatible client)
+**Env var:** `MOONSHOT_API_KEY`
+
+Kimi uses the Chat Completions endpoint at `https://api.moonshot.ai/v1`.
+The active frontier models fix their own sampling parameters, so the integration
+omits agent-level `temperature` and `top_p` values.
+
+| Model | Best for | Verified |
+|---|---|---|
+| `kimi-k3` | complex reasoning, planning, long-horizon coding | |
+| `kimi-k2.7-code` | demanding code generation and analysis | |
+| `kimi-k2.7-code-highspeed` | high-throughput coding (manual pin only) | |
+| `kimi-k2.6` | balanced reasoning, agents, and code | |
+
+K2.7 Code HighSpeed is excluded from automatic routing while Moonshot reports
+constrained capacity. The retired legacy K2 preview endpoints and `kimi-latest`,
+plus the sunsetting K2.5/Moonshot V1 models, are intentionally not registered.
+
+---
+
 ## grok
 
 **Package:** `pip install "my-dev-team[openai]"` (uses OpenAI-compatible client)

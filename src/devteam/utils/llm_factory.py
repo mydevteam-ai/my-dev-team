@@ -202,6 +202,21 @@ class LLMFactory(WithLogging):
                     base_url='https://api.z.ai/api/paas/v4',
                     **({'top_p': top_p} if top_p is not None else {}),
                 )
+            case 'kimi':
+                try:
+                    from langchain_openai import ChatOpenAI
+                except ImportError:
+                    raise ImportError("Missing package for Kimi provider. Install it with: pip install langchain-openai") from None
+                # Kimi's active frontier models use fixed sampling parameters;
+                # sending the agents' temperature/top-p overrides is rejected.
+                return ChatOpenAI(
+                    model=model_name,
+                    streaming=settings.llm_streaming,
+                    callbacks=self.callbacks,
+                    tags=llm_tags,
+                    api_key=os.environ['MOONSHOT_API_KEY'],
+                    base_url='https://api.moonshot.ai/v1',
+                )
             case 'grok':
                 try:
                     from langchain_openai import ChatOpenAI

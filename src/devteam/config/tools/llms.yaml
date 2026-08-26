@@ -403,6 +403,57 @@ providers:
                   structured-output: 0.86
                   long-context: 0.85
               complexity_fit: {low: 1.0, medium: 0.7, high: 0.4}
+    kimi:
+        models:
+            - id: 'kimi-k3'
+              context_window: 1048576
+              capabilities:
+                  reasoning: 0.99
+                  code-generation: 0.98
+                  code-analysis: 0.98
+                  classification: 0.92
+                  planning: 0.99
+                  fast-utility: 0.55
+                  structured-output: 0.98
+                  long-context: 1.0
+              complexity_fit: {low: 0.3, medium: 0.8, high: 1.0}
+            - id: 'kimi-k2.7-code'
+              context_window: 262144
+              capabilities:
+                  reasoning: 0.96
+                  code-generation: 1.0
+                  code-analysis: 0.99
+                  classification: 0.9
+                  planning: 0.96
+                  fast-utility: 0.55
+                  structured-output: 0.96
+                  long-context: 0.9
+              complexity_fit: {low: 0.35, medium: 0.8, high: 1.0}
+            - id: 'kimi-k2.7-code-highspeed'
+              context_window: 262144
+              auto_route: false
+              capabilities:
+                  reasoning: 0.96
+                  code-generation: 1.0
+                  code-analysis: 0.99
+                  classification: 0.9
+                  planning: 0.96
+                  fast-utility: 0.9
+                  structured-output: 0.96
+                  long-context: 0.9
+              complexity_fit: {low: 0.5, medium: 1.0, high: 0.85}
+            - id: 'kimi-k2.6'
+              context_window: 262144
+              capabilities:
+                  reasoning: 0.92
+                  code-generation: 0.93
+                  code-analysis: 0.93
+                  classification: 0.9
+                  planning: 0.91
+                  fast-utility: 0.72
+                  structured-output: 0.93
+                  long-context: 0.9
+              complexity_fit: {low: 0.7, medium: 1.0, high: 0.8}
     free:  # compound: groq free tier + ollama local models
         models:
             - id: 'openai/gpt-oss-120b'

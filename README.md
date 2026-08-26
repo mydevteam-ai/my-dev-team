@@ -6,7 +6,7 @@
 
 An autonomous, LangGraph-powered AI development agency. **My Dev Team** takes raw project requirements and processes them through a multi-agent workflow (Product Manager, System Architect, Developers and QA) to incrementally build, test and deliver production-ready code.
 
-**Unlike third-party SaaS platforms, My Dev Team is a local-first orchestrator.** Your workspace, SQLite state database and review trails live 100% on your machine. You can run the entire crew locally for free using Ollama for zero data egress, or connect to cloud APIs (OpenAI, Groq) knowing your proprietary codebase is never stored on an external platform's servers.
+**Unlike third-party SaaS platforms, My Dev Team is a local-first orchestrator.** Your workspace, SQLite state database and review trails live 100% on your machine. You can run the entire crew locally for free using Ollama for zero data egress, or connect to cloud APIs (including OpenAI, Anthropic, Gemini, Groq, DeepSeek, Kimi, Mistral, xAI, and Z.AI) knowing your proprietary codebase is never stored on an external platform's servers.
 
 ## Core Features
 
@@ -51,7 +51,7 @@ An autonomous, LangGraph-powered AI development agency. **My Dev Team** takes ra
   pip install "my-dev-team[ollama]"      # Ollama
   pip install "my-dev-team[groq]"        # Groq
   pip install "my-dev-team[anthropic]"   # Anthropic Claude
-  pip install "my-dev-team[openai]"      # OpenAI / DeepSeek / xAI Grok
+  pip install "my-dev-team[openai]"      # OpenAI / DeepSeek / Kimi / xAI Grok / Z.AI
   pip install "my-dev-team[google]"      # Google Gemini
   pip install "my-dev-team[mistral]"     # Mistral
   ```
