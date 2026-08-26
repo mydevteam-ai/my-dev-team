@@ -176,8 +176,9 @@ def test_instantiate_anthropic(monkeypatch):
 def test_instantiate_openai(monkeypatch):
     captured = _install_fake_module(monkeypatch, 'langchain_openai', 'ChatOpenAI')
     factory = LLMFactory('openai')
-    factory._instantiate({'id': 'gpt'}, 'openai', 0.2, node_name='n', json_mode=False)
-    assert captured['model'] == 'gpt'
+    factory._instantiate({'id': 'gpt-5.6-terra'}, 'openai', 0.2, node_name='n', json_mode=False)
+    assert captured['model'] == 'gpt-5.6-terra'
+    assert captured['use_responses_api'] is True
 
 
 def test_instantiate_google(monkeypatch):

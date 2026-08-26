@@ -54,7 +54,7 @@ google = ["langchain-google-genai>=2.0.0"]
 groq = ["langchain-groq>=0.3.0"]
 mistral = ["langchain-mistralai>=0.2.0"]
 ollama = ["langchain-ollama>=0.3.0"]
-openai = ["langchain-openai>=0.3.0"]
+openai = ["langchain-openai>=1.1.12"]
 
 [project.urls]
 "Homepage" = "https://github.com/mydevteam-ai/my-dev-team"

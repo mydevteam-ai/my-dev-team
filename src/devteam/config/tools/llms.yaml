@@ -135,52 +135,42 @@ providers:
               complexity_fit: {low: 1.0, medium: 0.6, high: 0.3}
     openai:
         models:
-            - id: 'gpt-5.5'
+            - id: 'gpt-5.6-sol'
+              context_window: 1050000
               capabilities:
-                  reasoning: 0.98
+                  reasoning: 0.99
+                  code-generation: 0.98
+                  code-analysis: 0.98
+                  classification: 0.92
+                  planning: 0.98
+                  fast-utility: 0.65
+                  structured-output: 0.98
+                  long-context: 1.0
+              complexity_fit: {low: 0.3, medium: 0.8, high: 1.0}
+            - id: 'gpt-5.6-terra'
+              context_window: 1050000
+              capabilities:
+                  reasoning: 0.95
                   code-generation: 0.95
                   code-analysis: 0.95
-                  classification: 0.9
-                  planning: 0.96
-                  fast-utility: 0.4
-                  structured-output: 0.95
-                  long-context: 0.85
-              complexity_fit: {low: 0.4, medium: 0.9, high: 1.0}
-            - id: 'gpt-5.1-codex-mini'
-              capabilities:
-                  reasoning: 0.85
-                  code-generation: 0.92
-                  code-analysis: 0.9
-                  classification: 0.8
-                  planning: 0.82
-                  fast-utility: 0.75
-                  structured-output: 0.9
-                  long-context: 0.85
-              complexity_fit: {low: 0.7, medium: 1.0, high: 0.9}
-            - id: 'gpt-4.1'
-              context_window: 1047576
-              capabilities:
-                  reasoning: 0.9
-                  code-generation: 0.9
-                  code-analysis: 0.9
-                  classification: 0.88
-                  planning: 0.88
-                  fast-utility: 0.75
-                  structured-output: 0.92
+                  classification: 0.92
+                  planning: 0.94
+                  fast-utility: 0.78
+                  structured-output: 0.96
                   long-context: 1.0
-              complexity_fit: {low: 0.7, medium: 1.0, high: 0.8}
-            - id: 'gpt-4.1-mini'
-              context_window: 1047576
+              complexity_fit: {low: 0.7, medium: 1.0, high: 0.85}
+            - id: 'gpt-5.6-luna'
+              context_window: 1050000
               capabilities:
-                  reasoning: 0.7
-                  code-generation: 0.7
-                  code-analysis: 0.7
-                  classification: 0.82
-                  planning: 0.68
-                  fast-utility: 0.88
-                  structured-output: 0.85
-                  long-context: 0.95
-              complexity_fit: {low: 1.0, medium: 0.6, high: 0.3}
+                  reasoning: 0.8
+                  code-generation: 0.8
+                  code-analysis: 0.8
+                  classification: 0.9
+                  planning: 0.78
+                  fast-utility: 0.98
+                  structured-output: 0.9
+                  long-context: 1.0
+              complexity_fit: {low: 1.0, medium: 0.65, high: 0.3}
     grok:
         models:
             - id: 'grok-4.3'
@@ -334,17 +324,6 @@ providers:
               complexity_fit: {low: 1.0, medium: 0.6, high: 0.3}
     azure-openai:
         models:
-            - id: 'gpt-5.5'
-              capabilities:
-                  reasoning: 0.98
-                  code-generation: 0.95
-                  code-analysis: 0.95
-                  classification: 0.9
-                  planning: 0.96
-                  fast-utility: 0.4
-                  structured-output: 0.95
-                  long-context: 0.85
-              complexity_fit: {low: 0.4, medium: 0.9, high: 1.0}
             - id: 'gpt-5.4-mini'
               capabilities:
                   reasoning: 0.75

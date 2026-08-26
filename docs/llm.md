@@ -177,7 +177,6 @@ By default the deployment name is assumed to match the model `id` in `llms.yaml`
 
 | Model | Best for | Verified |
 |---|---|---|
-| `gpt-5.5` | reasoning, planning, code | |
 | `gpt-5.4-mini` | fast utility tasks | |
 
 ---
@@ -187,12 +186,18 @@ By default the deployment name is assumed to match the model `id` in `llms.yaml`
 **Package:** `pip install "my-dev-team[openai]"`
 **Env var:** `OPENAI_API_KEY`
 
+The GPT-5.6 family uses OpenAI's Responses API. All three registered tiers
+have a 1.05M-token context window; capability routing selects the tier that
+best fits each agent and task complexity.
+
 | Model | Best for | Verified |
 |---|---|---|
-| `gpt-5.5` | reasoning, planning | |
-| `gpt-5.1-codex-mini` | code generation, code analysis | |
-| `gpt-4.1` | planning, code generation | |
-| `gpt-4.1-mini` | fast utility tasks | |
+| `gpt-5.6-sol` | complex reasoning, planning, code | |
+| `gpt-5.6-terra` | balanced reasoning, planning, code | |
+| `gpt-5.6-luna` | fast, cost-sensitive utility tasks | |
+
+The previous direct OpenAI entries (`gpt-5.5`, `gpt-5.1-codex-mini`,
+`gpt-4.1`, and `gpt-4.1-mini`) have been retired from the registry.
 
 ---
 

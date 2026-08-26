@@ -130,6 +130,7 @@ class LLMFactory(WithLogging):
                     raise ImportError("Missing package for OpenAI provider. Install it with: pip install langchain-openai") from None
                 return ChatOpenAI(
                     model=model_name,
+                    use_responses_api=model_name.startswith('gpt-5.6'),
                     temperature=temperature,
                     streaming=settings.llm_streaming,
                     callbacks=self.callbacks,
