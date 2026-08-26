@@ -49,7 +49,12 @@ class LLMFactory(WithLogging):
         """
         if isinstance(capabilities, list):
             capabilities = {cap: 1.0 for cap in capabilities}
-        models = self.model_map[self.provider]['models']
+        models = [
+            model for model in self.model_map[self.provider]['models']
+            if model.get('auto_route', True)
+        ]
+        if not models:
+            raise ValueError(f"Provider {self.provider!r} has no models enabled for automatic routing")
         total_weight = sum(capabilities.values()) or 1.0
         best_model = models[0]
         best_score = -1.0
@@ -142,14 +147,17 @@ class LLMFactory(WithLogging):
                     from langchain_google_genai import ChatGoogleGenerativeAI
                 except ImportError:
                     raise ImportError("Missing package for Google provider. Install it with: pip install langchain-google-genai") from None
+                sampling = {} if model_name.startswith('gemini-3.7') else {
+                    'temperature': temperature,
+                    **({'top_k': top_k} if top_k is not None else {}),
+                    **({'top_p': top_p} if top_p is not None else {}),
+                }
                 return ChatGoogleGenerativeAI(
                     model=model_name,
-                    temperature=temperature,
                     streaming=settings.llm_streaming,
                     callbacks=self.callbacks,
                     tags=llm_tags,
-                    **({'top_k': top_k} if top_k is not None else {}),
-                    **({'top_p': top_p} if top_p is not None else {}),
+                    **sampling,
                 )
             case 'mistral':
                 try:
@@ -211,14 +219,16 @@ class LLMFactory(WithLogging):
                 )
             case 'azure-openai':
                 try:
-                    from langchain_openai import AzureChatOpenAI
+                    from langchain_openai import ChatOpenAI
                 except ImportError:
                     raise ImportError("Missing package for Azure OpenAI provider. Install it with: pip install langchain-openai") from None
-                return AzureChatOpenAI(
-                    azure_deployment=os.environ.get('AZURE_OPENAI_DEPLOYMENT', model_name),
-                    api_version=os.environ.get('AZURE_OPENAI_API_VERSION', '2024-08-01-preview'),
-                    azure_endpoint=os.environ['AZURE_OPENAI_ENDPOINT'],
+                endpoint = os.environ['AZURE_OPENAI_ENDPOINT'].rstrip('/')
+                base_url = endpoint if endpoint.endswith('/openai/v1') else f'{endpoint}/openai/v1'
+                return ChatOpenAI(
+                    model=os.environ.get('AZURE_OPENAI_DEPLOYMENT', model_name),
+                    base_url=base_url,
                     api_key=os.environ['AZURE_OPENAI_API_KEY'],
+                    use_responses_api=True,
                     temperature=temperature,
                     streaming=settings.llm_streaming,
                     callbacks=self.callbacks,
@@ -227,17 +237,22 @@ class LLMFactory(WithLogging):
                 )
             case 'azure-anthropic':
                 try:
-                    from langchain_openai import ChatOpenAI
+                    from langchain_anthropic import ChatAnthropic
                 except ImportError:
-                    raise ImportError("Missing package for Azure Claude provider. Install it with: pip install langchain-openai") from None
-                return ChatOpenAI(
+                    raise ImportError("Missing package for Azure Claude provider. Install it with: pip install langchain-anthropic") from None
+                endpoint = os.environ['AZURE_ANTHROPIC_ENDPOINT'].rstrip('/')
+                anthropic_url = endpoint if endpoint.endswith('/anthropic') else f'{endpoint}/anthropic'
+                api_key = os.environ['AZURE_ANTHROPIC_API_KEY']
+                return ChatAnthropic(
                     model=model_name,
-                    base_url=os.environ['AZURE_ANTHROPIC_ENDPOINT'],
-                    api_key=os.environ['AZURE_ANTHROPIC_API_KEY'],
+                    anthropic_api_url=anthropic_url,
+                    anthropic_api_key=api_key,
+                    default_headers={'api-key': api_key},
                     temperature=temperature,
                     streaming=settings.llm_streaming,
                     callbacks=self.callbacks,
                     tags=llm_tags,
+                    **({'top_k': top_k} if top_k is not None else {}),
                     **({'top_p': top_p} if top_p is not None else {}),
                 )
             case _:

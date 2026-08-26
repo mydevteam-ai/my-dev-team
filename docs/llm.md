@@ -63,7 +63,7 @@ Pass `--no-complexity-routing` on the CLI (or set `no_complexity_routing: true` 
 Each model in `llms.yaml` may declare a `complexity_fit` block:
 
 ```yaml
-- id: 'claude-opus-4-8'
+- id: 'claude-opus-5'
   capabilities:
       reasoning: 0.98
       code-generation: 0.97
@@ -137,29 +137,35 @@ Each corrective re-ask is a real, billed model call, so it is metered: the call 
 
 | Model | Best for | Verified |
 |---|---|---|
-| `claude-opus-4-8` | reasoning, planning, code | |
-| `claude-sonnet-4-6` | planning, code generation, code analysis | |
+| `claude-fable-5` | premium frontier reasoning and code (manual pin only) | |
+| `claude-opus-5` | reasoning, planning, code | |
+| `claude-sonnet-5` | planning, code generation, code analysis | |
 | `claude-haiku-4-5-20251001` | fast utility tasks | |
+
+`claude-fable-5` is deliberately excluded from automatic routing because of
+its premium cost. It remains available when passed to `create(model=...)`.
 
 ---
 
 ## azure-anthropic
 
-**Package:** `pip install "my-dev-team[openai]"` (uses OpenAI-compatible client)
+**Package:** `pip install "my-dev-team[anthropic]"` (uses the native Claude Messages client)
 **Env vars:** `AZURE_ANTHROPIC_ENDPOINT`, `AZURE_ANTHROPIC_API_KEY`
 
 ```
-AZURE_ANTHROPIC_ENDPOINT=https://your-resource.services.ai.azure.com/models
+AZURE_ANTHROPIC_ENDPOINT=https://your-resource.services.ai.azure.com
 AZURE_ANTHROPIC_API_KEY=your_key_here
 ```
 
-Claude models deployed via Azure AI Foundry expose an OpenAI-compatible REST API. The endpoint URL is available in the Azure AI Foundry portal under your model deployment.
+Claude models deployed via Azure AI Foundry use the native Anthropic Messages
+API at `<endpoint>/anthropic/v1/messages`. The endpoint URL is available in the
+Azure AI Foundry portal under your model deployment.
 
 | Model | Best for | Verified |
 |---|---|---|
-| `claude-opus-4-8` | reasoning, planning, code | |
-| `claude-sonnet-4-6` | planning, code generation, code analysis | |
-| `claude-haiku-4-5-20251001` | fast utility tasks | |
+| `claude-opus-5` | reasoning, planning, code | |
+| `claude-sonnet-5` | planning, code generation, code analysis | |
+| `claude-haiku-4-5` | fast utility tasks | |
 
 ---
 
@@ -173,11 +179,16 @@ AZURE_OPENAI_ENDPOINT=https://your-resource.openai.azure.com
 AZURE_OPENAI_API_KEY=your_key_here
 ```
 
-By default the deployment name is assumed to match the model `id` in `llms.yaml`. If your Azure deployment has a different name, set `AZURE_OPENAI_DEPLOYMENT` to override it for all models. The API version defaults to `2024-08-01-preview` and can be overridden with `AZURE_OPENAI_API_VERSION`.
+Azure OpenAI uses the v1 Responses endpoint at `<endpoint>/openai/v1`. By
+default the deployment name is assumed to match the model `id` in `llms.yaml`.
+If your Azure deployment has a different name, set `AZURE_OPENAI_DEPLOYMENT`
+to override it for all models.
 
 | Model | Best for | Verified |
 |---|---|---|
-| `gpt-5.4-mini` | fast utility tasks | |
+| `gpt-5.6-sol` | complex reasoning, planning, code | |
+| `gpt-5.6-terra` | balanced reasoning, planning, code | |
+| `gpt-5.6-luna` | fast, cost-sensitive utility tasks | |
 
 ---
 
@@ -208,9 +219,11 @@ The previous direct OpenAI entries (`gpt-5.5`, `gpt-5.1-codex-mini`,
 
 | Model | Best for | Verified |
 |---|---|---|
-| `qwen/qwen3-32b` | reasoning | 2026-03-28 |
 | `openai/gpt-oss-120b` | planning, code generation, code analysis | 2026-03-28 |
-| `llama-3.1-8b-instant` | fast utility tasks | 2026-03-28 |
+| `openai/gpt-oss-20b` | fast utility tasks | |
+| `qwen/qwen3.6-27b` | preview reasoning and code (manual pin only) | |
+
+The Qwen3.6 preview remains pinnable but is excluded from automatic routing.
 
 ---
 
@@ -243,9 +256,11 @@ LangChain reports this provider as `google_genai`. The alias `'google_genai/*': 
 
 | Model | Best for | Verified |
 |---|---|---|
-| `gemini-3.1-pro-preview` | reasoning, planning, code, long context | |
-| `gemini-3.5-flash` | balanced all-round work, long context | |
-| `gemini-3.1-flash-lite` | fast utility tasks | |
+| `gemini-3.7-flash` | balanced reasoning, code, long context | |
+| `gemini-3.5-flash-lite` | fast utility tasks, long context | |
+
+Gemini 3.7 controls its own sampling configuration, so the integration omits
+`temperature`, `top_p`, and `top_k` for that model.
 
 ---
 
@@ -256,9 +271,9 @@ LangChain reports this provider as `google_genai`. The alias `'google_genai/*': 
 
 | Model | Best for | Verified |
 |---|---|---|
-| `mistral-medium-latest` | planning, code generation, code analysis | |
-| `codestral-latest` | code generation, code analysis | |
-| `mistral-small-latest` | fast utility tasks | |
+| `mistral-medium-3-5` | planning, code generation, code analysis | |
+| `codestral-2508` | code generation, code analysis | |
+| `mistral-small-2603` | fast utility tasks | |
 
 ---
 
@@ -281,7 +296,7 @@ LangChain reports this provider as `google_genai`. The alias `'google_genai/*': 
 
 | Model | Best for | Verified |
 |---|---|---|
-| `glm-5.2` | reasoning, planning, code | |
+| `glm-5.3` | reasoning, planning, code | |
 | `glm-4.7-flash` | fast utility tasks | |
 
 ---
@@ -293,9 +308,8 @@ LangChain reports this provider as `google_genai`. The alias `'google_genai/*': 
 
 | Model | Best for | Verified |
 |---|---|---|
-| `grok-4.3` | reasoning, planning, code | |
-| `grok-4.1-fast` | planning, code generation, code analysis | |
-| `grok-code-fast-1` | fast utility tasks | |
+| `grok-4.6` | complex reasoning, planning, code | |
+| `grok-4.3` | balanced reasoning, planning, code, long context | |
 
 ---
 
@@ -307,9 +321,8 @@ The `free` provider is a compound provider - each model entry carries a `provide
 
 | Model | Backend | Best for |
 |---|---|---|
-| `qwen/qwen3-32b` | groq | balanced all-round work |
 | `openai/gpt-oss-120b` | groq | reasoning, planning, code |
-| `llama-3.1-8b-instant` | groq | fast utility tasks |
+| `openai/gpt-oss-20b` | groq | fast utility tasks |
 | `qwen3-coder:30b` | ollama | code generation, code analysis |
 
 ---

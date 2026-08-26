@@ -107,7 +107,7 @@ def test_telemetry_resolve_alias_exact_match():
 
 def test_telemetry_resolve_alias_wildcard():
     tracker = _make_tracker_with_aliases({'google_genai/*': 'gemini/*'})
-    assert tracker._resolve_alias('google_genai/gemini-3.1-flash-lite-preview') == 'gemini/gemini-3.1-flash-lite-preview'
+    assert tracker._resolve_alias('google_genai/gemini-3.5-flash-lite') == 'gemini/gemini-3.5-flash-lite'
 
 def test_telemetry_resolve_alias_no_match_passthrough():
     tracker = _make_tracker_with_aliases({'google_genai/*': 'gemini/*'})
@@ -121,8 +121,8 @@ def test_telemetry_calculate_cost_applies_alias(monkeypatch):
         return (0.001, 0.002)
     monkeypatch.setattr("devteam.utils.telemetry.cost_per_token", fake_cost_per_token)
     tracker = _make_tracker_with_aliases({'google_genai/*': 'gemini/*'})
-    cost = tracker._calculate_cost('google_genai', 'gemini-3.1-flash-lite-preview', 100, 50)
-    assert captured['model'] == 'gemini/gemini-3.1-flash-lite-preview'
+    cost = tracker._calculate_cost('google_genai', 'gemini-3.5-flash-lite', 100, 50)
+    assert captured['model'] == 'gemini/gemini-3.5-flash-lite'
     assert cost == 0.003
 
 def test_rate_limiter_noop_when_disabled():

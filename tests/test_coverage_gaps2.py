@@ -87,7 +87,7 @@ def test_normalize_keeps_sparse_escapes():
     ('deepseek', 'langchain_openai', 'langchain-openai'),
     ('grok', 'langchain_openai', 'langchain-openai'),
     ('azure-openai', 'langchain_openai', 'langchain-openai'),
-    ('azure-anthropic', 'langchain_openai', 'langchain-openai'),
+    ('azure-anthropic', 'langchain_anthropic', 'langchain-anthropic'),
 ])
 def test_instantiate_import_errors(provider, module, hint, monkeypatch):
     monkeypatch.setitem(sys.modules, module, None)  # force ImportError
