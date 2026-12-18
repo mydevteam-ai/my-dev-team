@@ -29,17 +29,17 @@ providers:
                   structured-output: 0.82
                   long-context: 0.75
               complexity_fit: {low: 1.0, medium: 0.65, high: 0.3}
-            - id: 'qwen/qwen3.6-27b'
+            - id: 'qwen/qwen3.8-27b'
               context_window: 131072
               auto_route: false
               capabilities:
-                  reasoning: 0.84
-                  code-generation: 0.84
-                  code-analysis: 0.84
-                  classification: 0.85
-                  planning: 0.82
+                  reasoning: 0.86
+                  code-generation: 0.86
+                  code-analysis: 0.86
+                  classification: 0.86
+                  planning: 0.84
                   fast-utility: 0.9
-                  structured-output: 0.84
+                  structured-output: 0.86
                   long-context: 0.75
               complexity_fit: {low: 0.6, medium: 1.0, high: 0.8}
     ollama:
@@ -98,7 +98,7 @@ providers:
               complexity_fit: {low: 1.0, medium: 0.4, high: 0.2}
     anthropic:
         models:
-            - id: 'claude-fable-5'
+            - id: 'claude-fable-5-2'
               context_window: 1000000
               auto_route: false
               capabilities:
@@ -111,76 +111,89 @@ providers:
                   structured-output: 0.98
                   long-context: 1.0
               complexity_fit: {low: 0.2, medium: 0.7, high: 1.0}
-            - id: 'claude-opus-5'
+            - id: 'claude-opus-5-5'
               context_window: 1000000
-              capabilities:
-                  reasoning: 0.98
-                  code-generation: 0.97
-                  code-analysis: 0.97
-                  classification: 0.9
-                  planning: 0.97
-                  fast-utility: 0.4
-                  structured-output: 0.95
-                  long-context: 0.85
-              complexity_fit: {low: 0.3, medium: 0.8, high: 1.0}
-            - id: 'claude-sonnet-5'
-              context_window: 1000000
-              capabilities:
-                  reasoning: 0.9
-                  code-generation: 0.92
-                  code-analysis: 0.92
-                  classification: 0.9
-                  planning: 0.9
-                  fast-utility: 0.7
-                  structured-output: 0.92
-                  long-context: 0.85
-              complexity_fit: {low: 0.7, medium: 1.0, high: 0.8}
-            - id: 'claude-haiku-4-5-20251001'
-              context_window: 200000
-              capabilities:
-                  reasoning: 0.72
-                  code-generation: 0.72
-                  code-analysis: 0.72
-                  classification: 0.85
-                  planning: 0.7
-                  fast-utility: 0.9
-                  structured-output: 0.85
-                  long-context: 0.85
-              complexity_fit: {low: 1.0, medium: 0.6, high: 0.3}
-    openai:
-        models:
-            - id: 'gpt-5.6-sol'
-              context_window: 1050000
               capabilities:
                   reasoning: 0.99
                   code-generation: 0.98
                   code-analysis: 0.98
                   classification: 0.92
                   planning: 0.98
-                  fast-utility: 0.65
-                  structured-output: 0.98
-                  long-context: 1.0
-              complexity_fit: {low: 0.3, medium: 0.8, high: 1.0}
-            - id: 'gpt-5.6-terra'
-              context_window: 1050000
-              capabilities:
-                  reasoning: 0.95
-                  code-generation: 0.95
-                  code-analysis: 0.95
-                  classification: 0.92
-                  planning: 0.94
-                  fast-utility: 0.78
+                  fast-utility: 0.45
                   structured-output: 0.96
-                  long-context: 1.0
-              complexity_fit: {low: 0.7, medium: 1.0, high: 0.85}
-            - id: 'gpt-5.6-luna'
-              context_window: 1050000
+                  long-context: 0.9
+              complexity_fit: {low: 0.3, medium: 0.8, high: 1.0}
+            - id: 'claude-sonnet-5-5'
+              context_window: 1000000
+              capabilities:
+                  reasoning: 0.92
+                  code-generation: 0.93
+                  code-analysis: 0.93
+                  classification: 0.92
+                  planning: 0.92
+                  fast-utility: 0.72
+                  structured-output: 0.94
+                  long-context: 0.88
+              complexity_fit: {low: 0.7, medium: 1.0, high: 0.8}
+            - id: 'claude-haiku-5-5'
+              context_window: 1000000
               capabilities:
                   reasoning: 0.8
                   code-generation: 0.8
                   code-analysis: 0.8
-                  classification: 0.9
+                  classification: 0.88
                   planning: 0.78
+                  fast-utility: 0.95
+                  structured-output: 0.88
+                  long-context: 0.88
+              complexity_fit: {low: 1.0, medium: 0.65, high: 0.3}
+    openai:
+        models:
+            - id: 'gpt-6.3-astra'
+              context_window: 1050000
+              auto_route: false
+              capabilities:
+                  reasoning: 1.0
+                  code-generation: 0.99
+                  code-analysis: 0.99
+                  classification: 0.94
+                  planning: 0.99
+                  fast-utility: 0.5
+                  structured-output: 0.98
+                  long-context: 1.0
+              complexity_fit: {low: 0.2, medium: 0.7, high: 1.0}
+            - id: 'gpt-6.2-sol'
+              context_window: 1050000
+              capabilities:
+                  reasoning: 0.97
+                  code-generation: 0.97
+                  code-analysis: 0.97
+                  classification: 0.92
+                  planning: 0.96
+                  fast-utility: 0.72
+                  structured-output: 0.97
+                  long-context: 1.0
+              complexity_fit: {low: 0.3, medium: 0.8, high: 1.0}
+            - id: 'gpt-6.1-terra'
+              context_window: 1050000
+              capabilities:
+                  reasoning: 0.9
+                  code-generation: 0.9
+                  code-analysis: 0.9
+                  classification: 0.9
+                  planning: 0.88
+                  fast-utility: 0.86
+                  structured-output: 0.92
+                  long-context: 1.0
+              complexity_fit: {low: 0.8, medium: 1.0, high: 0.7}
+            - id: 'gpt-6-luna'
+              context_window: 1050000
+              capabilities:
+                  reasoning: 0.82
+                  code-generation: 0.82
+                  code-analysis: 0.82
+                  classification: 0.9
+                  planning: 0.8
                   fast-utility: 0.98
                   structured-output: 0.9
                   long-context: 1.0
@@ -199,12 +212,12 @@ providers:
                   structured-output: 0.92
                   long-context: 0.85
               complexity_fit: {low: 0.7, medium: 1.0, high: 0.85}
-            - id: 'grok-4.6'
+            - id: 'grok-4.7'
               context_window: 500000
               capabilities:
                   reasoning: 0.99
-                  code-generation: 0.97
-                  code-analysis: 0.97
+                  code-generation: 0.98
+                  code-analysis: 0.98
                   classification: 0.92
                   planning: 0.98
                   fast-utility: 0.62
@@ -213,14 +226,26 @@ providers:
               complexity_fit: {low: 0.3, medium: 0.8, high: 1.0}
     google:
         models:
-            - id: 'gemini-3.7-flash'
+            - id: 'gemini-4-carbon'
               context_window: 1048576
               capabilities:
-                  reasoning: 0.93
-                  code-generation: 0.92
-                  code-analysis: 0.92
+                  reasoning: 0.99
+                  code-generation: 0.98
+                  code-analysis: 0.98
+                  classification: 0.92
+                  planning: 0.98
+                  fast-utility: 0.45
+                  structured-output: 0.95
+                  long-context: 1.0
+              complexity_fit: {low: 0.3, medium: 0.8, high: 1.0}
+            - id: 'gemini-3.8-flash'
+              context_window: 1048576
+              capabilities:
+                  reasoning: 0.94
+                  code-generation: 0.94
+                  code-analysis: 0.94
                   classification: 0.9
-                  planning: 0.92
+                  planning: 0.93
                   fast-utility: 0.82
                   structured-output: 0.92
                   long-context: 0.97
@@ -239,30 +264,31 @@ providers:
               complexity_fit: {low: 1.0, medium: 0.65, high: 0.3}
     mistral:
         models:
-            - id: 'mistral-medium-3-5'
-              context_window: 256000
+            - id: 'mistral-large-4-0'
+              context_window: 1000000
               capabilities:
-                  reasoning: 0.88
-                  code-generation: 0.9
-                  code-analysis: 0.9
-                  classification: 0.86
-                  planning: 0.88
+                  reasoning: 0.92
+                  code-generation: 0.93
+                  code-analysis: 0.93
+                  classification: 0.88
+                  planning: 0.92
                   fast-utility: 0.7
-                  structured-output: 0.88
-                  long-context: 0.75
-              complexity_fit: {low: 0.5, medium: 1.0, high: 0.9}
-            - id: 'codestral-2508'
-              context_window: 128000
+                  structured-output: 0.9
+                  long-context: 0.9
+              complexity_fit: {low: 0.4, medium: 0.9, high: 1.0}
+            - id: 'mistral-5-flash'
+              context_window: 1000000
+              auto_route: false
               capabilities:
-                  reasoning: 0.72
-                  code-generation: 0.9
-                  code-analysis: 0.88
-                  classification: 0.7
-                  planning: 0.65
-                  fast-utility: 0.85
-                  structured-output: 0.8
-                  long-context: 0.8
-              complexity_fit: {low: 0.8, medium: 1.0, high: 0.7}
+                  reasoning: 0.9
+                  code-generation: 0.92
+                  code-analysis: 0.92
+                  classification: 0.88
+                  planning: 0.9
+                  fast-utility: 0.8
+                  structured-output: 0.88
+                  long-context: 0.9
+              complexity_fit: {low: 0.6, medium: 1.0, high: 0.8}
             - id: 'mistral-small-2603'
               context_window: 256000
               capabilities:
@@ -277,76 +303,89 @@ providers:
               complexity_fit: {low: 1.0, medium: 0.6, high: 0.3}
     azure-anthropic:
         models:
-            - id: 'claude-opus-5'
+            - id: 'claude-opus-5-5'
               context_window: 1000000
-              capabilities:
-                  reasoning: 0.98
-                  code-generation: 0.97
-                  code-analysis: 0.97
-                  classification: 0.9
-                  planning: 0.97
-                  fast-utility: 0.4
-                  structured-output: 0.95
-                  long-context: 0.85
-              complexity_fit: {low: 0.3, medium: 0.8, high: 1.0}
-            - id: 'claude-sonnet-5'
-              context_window: 1000000
-              capabilities:
-                  reasoning: 0.9
-                  code-generation: 0.92
-                  code-analysis: 0.92
-                  classification: 0.9
-                  planning: 0.9
-                  fast-utility: 0.7
-                  structured-output: 0.92
-                  long-context: 0.85
-              complexity_fit: {low: 0.7, medium: 1.0, high: 0.8}
-            - id: 'claude-haiku-4-5'
-              context_window: 200000
-              capabilities:
-                  reasoning: 0.72
-                  code-generation: 0.72
-                  code-analysis: 0.72
-                  classification: 0.85
-                  planning: 0.7
-                  fast-utility: 0.9
-                  structured-output: 0.85
-                  long-context: 0.85
-              complexity_fit: {low: 1.0, medium: 0.6, high: 0.3}
-    azure-openai:
-        models:
-            - id: 'gpt-5.6-sol'
-              context_window: 1050000
               capabilities:
                   reasoning: 0.99
                   code-generation: 0.98
                   code-analysis: 0.98
                   classification: 0.92
                   planning: 0.98
-                  fast-utility: 0.65
-                  structured-output: 0.98
-                  long-context: 1.0
-              complexity_fit: {low: 0.3, medium: 0.8, high: 1.0}
-            - id: 'gpt-5.6-terra'
-              context_window: 1050000
-              capabilities:
-                  reasoning: 0.95
-                  code-generation: 0.95
-                  code-analysis: 0.95
-                  classification: 0.92
-                  planning: 0.94
-                  fast-utility: 0.78
+                  fast-utility: 0.45
                   structured-output: 0.96
-                  long-context: 1.0
-              complexity_fit: {low: 0.7, medium: 1.0, high: 0.85}
-            - id: 'gpt-5.6-luna'
-              context_window: 1050000
+                  long-context: 0.9
+              complexity_fit: {low: 0.3, medium: 0.8, high: 1.0}
+            - id: 'claude-sonnet-5-5'
+              context_window: 1000000
+              capabilities:
+                  reasoning: 0.92
+                  code-generation: 0.93
+                  code-analysis: 0.93
+                  classification: 0.92
+                  planning: 0.92
+                  fast-utility: 0.72
+                  structured-output: 0.94
+                  long-context: 0.88
+              complexity_fit: {low: 0.7, medium: 1.0, high: 0.8}
+            - id: 'claude-haiku-5-5'
+              context_window: 1000000
               capabilities:
                   reasoning: 0.8
                   code-generation: 0.8
                   code-analysis: 0.8
-                  classification: 0.9
+                  classification: 0.88
                   planning: 0.78
+                  fast-utility: 0.95
+                  structured-output: 0.88
+                  long-context: 0.88
+              complexity_fit: {low: 1.0, medium: 0.65, high: 0.3}
+    azure-openai:
+        models:
+            - id: 'gpt-6.3-astra'
+              context_window: 1050000
+              auto_route: false
+              capabilities:
+                  reasoning: 1.0
+                  code-generation: 0.99
+                  code-analysis: 0.99
+                  classification: 0.94
+                  planning: 0.99
+                  fast-utility: 0.5
+                  structured-output: 0.98
+                  long-context: 1.0
+              complexity_fit: {low: 0.2, medium: 0.7, high: 1.0}
+            - id: 'gpt-6.2-sol'
+              context_window: 1050000
+              capabilities:
+                  reasoning: 0.97
+                  code-generation: 0.97
+                  code-analysis: 0.97
+                  classification: 0.92
+                  planning: 0.96
+                  fast-utility: 0.72
+                  structured-output: 0.97
+                  long-context: 1.0
+              complexity_fit: {low: 0.3, medium: 0.8, high: 1.0}
+            - id: 'gpt-6.1-terra'
+              context_window: 1050000
+              capabilities:
+                  reasoning: 0.9
+                  code-generation: 0.9
+                  code-analysis: 0.9
+                  classification: 0.9
+                  planning: 0.88
+                  fast-utility: 0.86
+                  structured-output: 0.92
+                  long-context: 1.0
+              complexity_fit: {low: 0.8, medium: 1.0, high: 0.7}
+            - id: 'gpt-6-luna'
+              context_window: 1050000
+              capabilities:
+                  reasoning: 0.82
+                  code-generation: 0.82
+                  code-analysis: 0.82
+                  classification: 0.9
+                  planning: 0.8
                   fast-utility: 0.98
                   structured-output: 0.9
                   long-context: 1.0
@@ -365,31 +404,31 @@ providers:
                   structured-output: 0.88
                   long-context: 0.9
               complexity_fit: {low: 0.6, medium: 1.0, high: 0.9}
-            - id: 'deepseek-v4-flash'
+            - id: 'deepseek-flash'
               context_window: 1048576
               capabilities:
-                  reasoning: 0.88
-                  code-generation: 0.9
-                  code-analysis: 0.9
+                  reasoning: 0.9
+                  code-generation: 0.91
+                  code-analysis: 0.91
                   classification: 0.88
-                  planning: 0.87
+                  planning: 0.89
                   fast-utility: 0.78
                   structured-output: 0.88
                   long-context: 0.9
               complexity_fit: {low: 1.0, medium: 0.8, high: 0.6}
     zai:
         models:
-            - id: 'glm-5.3'
+            - id: 'glm-5.4'
               context_window: 1000000
               capabilities:
-                  reasoning: 0.95
-                  code-generation: 0.96
-                  code-analysis: 0.96
+                  reasoning: 0.96
+                  code-generation: 0.97
+                  code-analysis: 0.97
                   classification: 0.9
-                  planning: 0.94
+                  planning: 0.95
                   fast-utility: 0.45
                   structured-output: 0.9
-                  long-context: 0.95
+                  long-context: 0.96
               complexity_fit: {low: 0.4, medium: 0.9, high: 1.0}
             - id: 'glm-4.7-flash'
               context_window: 200000
@@ -405,6 +444,18 @@ providers:
               complexity_fit: {low: 1.0, medium: 0.7, high: 0.4}
     kimi:
         models:
+            - id: 'kimi-k3.1-pro'
+              context_window: 1048576
+              capabilities:
+                  reasoning: 1.0
+                  code-generation: 0.99
+                  code-analysis: 0.99
+                  classification: 0.93
+                  planning: 1.0
+                  fast-utility: 0.5
+                  structured-output: 0.98
+                  long-context: 1.0
+              complexity_fit: {low: 0.25, medium: 0.75, high: 1.0}
             - id: 'kimi-k3'
               context_window: 1048576
               capabilities:
@@ -416,44 +467,7 @@ providers:
                   fast-utility: 0.55
                   structured-output: 0.98
                   long-context: 1.0
-              complexity_fit: {low: 0.3, medium: 0.8, high: 1.0}
-            - id: 'kimi-k2.7-code'
-              context_window: 262144
-              capabilities:
-                  reasoning: 0.96
-                  code-generation: 1.0
-                  code-analysis: 0.99
-                  classification: 0.9
-                  planning: 0.96
-                  fast-utility: 0.55
-                  structured-output: 0.96
-                  long-context: 0.9
-              complexity_fit: {low: 0.35, medium: 0.8, high: 1.0}
-            - id: 'kimi-k2.7-code-highspeed'
-              context_window: 262144
-              auto_route: false
-              capabilities:
-                  reasoning: 0.96
-                  code-generation: 1.0
-                  code-analysis: 0.99
-                  classification: 0.9
-                  planning: 0.96
-                  fast-utility: 0.9
-                  structured-output: 0.96
-                  long-context: 0.9
-              complexity_fit: {low: 0.5, medium: 1.0, high: 0.85}
-            - id: 'kimi-k2.6'
-              context_window: 262144
-              capabilities:
-                  reasoning: 0.92
-                  code-generation: 0.93
-                  code-analysis: 0.93
-                  classification: 0.9
-                  planning: 0.91
-                  fast-utility: 0.72
-                  structured-output: 0.93
-                  long-context: 0.9
-              complexity_fit: {low: 0.7, medium: 1.0, high: 0.8}
+              complexity_fit: {low: 0.6, medium: 1.0, high: 0.85}
     free:  # compound: groq free tier + ollama local models
         models:
             - id: 'openai/gpt-oss-120b'

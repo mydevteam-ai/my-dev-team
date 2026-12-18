@@ -178,7 +178,7 @@ stateDiagram-v2
 
 **My Dev Team** doesn't just use one model for everything. It uses a **capability scoring** architecture via `LLMFactory`.
 
-Instead of hardcoding a specific model (like `gpt-5.3-codex`), each agent declares the capabilities it needs and the factory scores every model configured for the active provider, selecting the best match.
+Instead of hardcoding a specific model (like `gpt-6.2-sol`), each agent declares the capabilities it needs and the factory scores every model configured for the active provider, selecting the best match.
 
 **Built-in capabilities:**
 

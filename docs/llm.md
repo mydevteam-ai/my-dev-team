@@ -63,12 +63,12 @@ Pass `--no-complexity-routing` on the CLI (or set `no_complexity_routing: true` 
 Each model in `llms.yaml` may declare a `complexity_fit` block:
 
 ```yaml
-- id: 'claude-opus-5'
+- id: 'claude-opus-5-5'
   capabilities:
-      reasoning: 0.98
-      code-generation: 0.97
-      code-analysis: 0.97
-      planning: 0.97
+      reasoning: 0.99
+      code-generation: 0.98
+      code-analysis: 0.98
+      planning: 0.98
   complexity_fit: {low: 0.3, medium: 0.8, high: 1.0}
 ```
 
@@ -99,7 +99,7 @@ complexity_overrides:
 ```
 
 Supported override keys:
-- `temperature` - replaces the base temperature for calls at this complexity
+- `temperature` - replaces the base temperature for calls at this complexity (ignored by providers whose models fix their own sampling: Anthropic, Kimi and Gemini 3.7 and later)
 - `thinking` - for Ollama models, overrides the model-level `thinking:` default (enables or disables the reasoning stream)
 
 ### Telemetry
@@ -118,7 +118,7 @@ The agent prompts assume a capable model; a weaker model needs extra nudging to 
 | `reasoning` | 0.8 | work step by step, do not guess at unproven conclusions |
 | `code-generation` | 0.85 | never invent paths/APIs/identifiers - verify with a tool |
 
-A frontier model (Opus, GPT-5.5, Gemini Pro) clears every threshold and gets nothing - its prompt is byte-identical to before. A small local model (qwen3:8b, gemma3:4b) collects most of the lines. A missing score counts as 0, so an unscored model gets the full set. No per-model configuration is involved: a newly registered model is steered automatically from its registry scores, and the section follows complexity routing (the low-complexity chain of an agent may be steered while its high-complexity chain is not). Fired rules are logged at DEBUG per node and model.
+A frontier model (Opus, GPT-6, Gemini 4) clears every threshold and gets nothing - its prompt is byte-identical to before. A small local model (qwen3:8b, gemma3:4b) collects most of the lines. A missing score counts as 0, so an unscored model gets the full set. No per-model configuration is involved: a newly registered model is steered automatically from its registry scores, and the section follows complexity routing (the low-complexity chain of an agent may be steered while its high-complexity chain is not). Fired rules are logged at DEBUG per node and model.
 
 ---
 
@@ -137,13 +137,18 @@ Each corrective re-ask is a real, billed model call, so it is metered: the call 
 
 | Model | Best for | Verified |
 |---|---|---|
-| `claude-fable-5` | premium frontier reasoning and code (manual pin only) | |
-| `claude-opus-5` | reasoning, planning, code | |
-| `claude-sonnet-5` | planning, code generation, code analysis | |
-| `claude-haiku-4-5-20251001` | fast utility tasks | |
+| `claude-fable-5-2` | premium frontier reasoning and code (manual pin only) | |
+| `claude-opus-5-5` | reasoning, planning, code | |
+| `claude-sonnet-5-5` | planning, code generation, code analysis | |
+| `claude-haiku-5-5` | fast utility tasks | |
 
-`claude-fable-5` is deliberately excluded from automatic routing because of
+`claude-fable-5-2` is deliberately excluded from automatic routing because of
 its premium cost. It remains available when passed to `create(model=...)`.
+
+Every current Claude model rejects `temperature`, `top_p` and `top_k` with a
+400 error, so the integration never sends the agents' sampling values to
+Anthropic (or to Claude on Azure). Thinking is on by default on all four
+models; on Opus 5.5 it cannot be turned off.
 
 ---
 
@@ -163,9 +168,9 @@ Azure AI Foundry portal under your model deployment.
 
 | Model | Best for | Verified |
 |---|---|---|
-| `claude-opus-5` | reasoning, planning, code | |
-| `claude-sonnet-5` | planning, code generation, code analysis | |
-| `claude-haiku-4-5` | fast utility tasks | |
+| `claude-opus-5-5` | reasoning, planning, code | |
+| `claude-sonnet-5-5` | planning, code generation, code analysis | |
+| `claude-haiku-5-5` | fast utility tasks | |
 
 ---
 
@@ -186,9 +191,10 @@ to override it for all models.
 
 | Model | Best for | Verified |
 |---|---|---|
-| `gpt-5.6-sol` | complex reasoning, planning, code | |
-| `gpt-5.6-terra` | balanced reasoning, planning, code | |
-| `gpt-5.6-luna` | fast, cost-sensitive utility tasks | |
+| `gpt-6.3-astra` | premium frontier reasoning and code (manual pin only) | |
+| `gpt-6.2-sol` | complex reasoning, planning, code | |
+| `gpt-6.1-terra` | balanced reasoning, planning, code | |
+| `gpt-6-luna` | fast, cost-sensitive utility tasks | |
 
 ---
 
@@ -197,18 +203,20 @@ to override it for all models.
 **Package:** `pip install "my-dev-team[openai]"`
 **Env var:** `OPENAI_API_KEY`
 
-The GPT-5.6 family uses OpenAI's Responses API. All three registered tiers
+The GPT-6 family uses OpenAI's Responses API. All four registered tiers
 have a 1.05M-token context window; capability routing selects the tier that
-best fits each agent and task complexity.
+best fits each agent and task complexity. `gpt-6.3-astra` is excluded from
+automatic routing because of its premium cost.
 
 | Model | Best for | Verified |
 |---|---|---|
-| `gpt-5.6-sol` | complex reasoning, planning, code | |
-| `gpt-5.6-terra` | balanced reasoning, planning, code | |
-| `gpt-5.6-luna` | fast, cost-sensitive utility tasks | |
+| `gpt-6.3-astra` | premium frontier reasoning and code (manual pin only) | |
+| `gpt-6.2-sol` | complex reasoning, planning, code | |
+| `gpt-6.1-terra` | balanced reasoning, planning, code | |
+| `gpt-6-luna` | fast, cost-sensitive utility tasks | |
 
-The previous direct OpenAI entries (`gpt-5.5`, `gpt-5.1-codex-mini`,
-`gpt-4.1`, and `gpt-4.1-mini`) have been retired from the registry.
+The previous GPT-5.6 tiers (`gpt-5.6-sol`, `gpt-5.6-terra` and `gpt-5.6-luna`)
+have been retired from the registry in favour of the GPT-6 family.
 
 ---
 
@@ -221,9 +229,9 @@ The previous direct OpenAI entries (`gpt-5.5`, `gpt-5.1-codex-mini`,
 |---|---|---|
 | `openai/gpt-oss-120b` | planning, code generation, code analysis | 2026-03-28 |
 | `openai/gpt-oss-20b` | fast utility tasks | |
-| `qwen/qwen3.6-27b` | preview reasoning and code (manual pin only) | |
+| `qwen/qwen3.8-27b` | preview reasoning and code (manual pin only) | |
 
-The Qwen3.6 preview remains pinnable but is excluded from automatic routing.
+The Qwen3.8 preview remains pinnable but is excluded from automatic routing.
 
 ---
 
@@ -256,11 +264,13 @@ LangChain reports this provider as `google_genai`. The alias `'google_genai/*': 
 
 | Model | Best for | Verified |
 |---|---|---|
-| `gemini-3.7-flash` | balanced reasoning, code, long context | |
+| `gemini-4-carbon` | complex reasoning, planning, code, long context | |
+| `gemini-3.8-flash` | balanced reasoning, code, long context | |
 | `gemini-3.5-flash-lite` | fast utility tasks, long context | |
 
-Gemini 3.7 controls its own sampling configuration, so the integration omits
-`temperature`, `top_p`, and `top_k` for that model.
+Gemini 3.7 and later (including Gemini 4) control their own sampling
+configuration, so the integration omits `temperature`, `top_p` and `top_k` for
+those models.
 
 ---
 
@@ -271,9 +281,13 @@ Gemini 3.7 controls its own sampling configuration, so the integration omits
 
 | Model | Best for | Verified |
 |---|---|---|
-| `mistral-medium-3-5` | planning, code generation, code analysis | |
-| `codestral-2508` | code generation, code analysis | |
+| `mistral-large-4-0` | planning, code generation, code analysis | |
+| `mistral-5-flash` | preview agentic coding (manual pin only) | |
 | `mistral-small-2603` | fast utility tasks | |
+
+Mistral Medium 3.5 (deprecated) and Codestral 25.08 (retiring 2026-12-31) were
+retired from the registry in favour of Mistral Large 4. The Mistral 5 Flash
+public preview is pinnable but excluded from automatic routing.
 
 ---
 
@@ -285,7 +299,11 @@ Gemini 3.7 controls its own sampling configuration, so the integration omits
 | Model | Best for | Verified |
 |---|---|---|
 | `deepseek-v4-pro` | reasoning, planning | |
-| `deepseek-v4-flash` | planning, code generation, code analysis | |
+| `deepseek-flash` | planning, code generation, code analysis | |
+
+`deepseek-flash` is DeepSeek's stable name for its current Flash model
+(DeepSeek-V4.1-Flash-1214); the old `deepseek-v4-flash` name is now only an
+alias for it.
 
 ---
 
@@ -296,7 +314,7 @@ Gemini 3.7 controls its own sampling configuration, so the integration omits
 
 | Model | Best for | Verified |
 |---|---|---|
-| `glm-5.3` | reasoning, planning, code | |
+| `glm-5.4` | reasoning, planning, code | |
 | `glm-4.7-flash` | fast utility tasks | |
 
 ---
@@ -312,14 +330,11 @@ omits agent-level `temperature` and `top_p` values.
 
 | Model | Best for | Verified |
 |---|---|---|
-| `kimi-k3` | complex reasoning, planning, long-horizon coding | |
-| `kimi-k2.7-code` | demanding code generation and analysis | |
-| `kimi-k2.7-code-highspeed` | high-throughput coding (manual pin only) | |
-| `kimi-k2.6` | balanced reasoning, agents, and code | |
+| `kimi-k3.1-pro` | complex reasoning, planning, long-horizon coding | |
+| `kimi-k3` | balanced reasoning, agents and code | |
 
-K2.7 Code HighSpeed is excluded from automatic routing while Moonshot reports
-constrained capacity. The retired legacy K2 preview endpoints and `kimi-latest`,
-plus the sunsetting K2.5/Moonshot V1 models, are intentionally not registered.
+Moonshot retires the whole K2 series (including `kimi-k2.7-code` and
+`kimi-k2.6`) at the end of December 2026, so only the K3 family is registered.
 
 ---
 
@@ -330,7 +345,7 @@ plus the sunsetting K2.5/Moonshot V1 models, are intentionally not registered.
 
 | Model | Best for | Verified |
 |---|---|---|
-| `grok-4.6` | complex reasoning, planning, code | |
+| `grok-4.7` | complex reasoning, planning, code | |
 | `grok-4.3` | balanced reasoning, planning, code, long context | |
 
 ---

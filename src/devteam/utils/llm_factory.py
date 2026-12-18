@@ -5,6 +5,12 @@ from langchain_core.language_models.chat_models import BaseChatModel
 from devteam import settings
 from .with_logging import WithLogging
 
+# Gemini models that choose their own sampling configuration: the agents'
+# temperature/top_p/top_k knobs are omitted for them.
+_GEMINI_FIXED_SAMPLING_PREFIXES = ('gemini-3.7', 'gemini-3.8', 'gemini-4')
+# GPT-5.6 and later tiers are served through OpenAI's Responses API.
+_OPENAI_RESPONSES_PREFIXES = ('gpt-5.6', 'gpt-6')
+
 def get_valid_providers() -> list[str]:
     """Return provider names defined in the active llms.yaml."""
     try:
@@ -119,14 +125,13 @@ class LLMFactory(WithLogging):
                     from langchain_anthropic import ChatAnthropic
                 except ImportError:
                     raise ImportError("Missing package for Anthropic provider. Install it with: pip install langchain-anthropic") from None
+                # Current Claude models reject temperature/top_p/top_k with a
+                # 400, so the agents' sampling knobs are deliberately not sent.
                 return ChatAnthropic(
                     model=model_name,
-                    temperature=temperature,
                     streaming=settings.llm_streaming,
                     callbacks=self.callbacks,
                     tags=llm_tags,
-                    **({'top_k': top_k} if top_k is not None else {}),
-                    **({'top_p': top_p} if top_p is not None else {}),
                 )
             case 'openai':
                 try:
@@ -135,7 +140,7 @@ class LLMFactory(WithLogging):
                     raise ImportError("Missing package for OpenAI provider. Install it with: pip install langchain-openai") from None
                 return ChatOpenAI(
                     model=model_name,
-                    use_responses_api=model_name.startswith('gpt-5.6'),
+                    use_responses_api=model_name.startswith(_OPENAI_RESPONSES_PREFIXES),
                     temperature=temperature,
                     streaming=settings.llm_streaming,
                     callbacks=self.callbacks,
@@ -147,7 +152,7 @@ class LLMFactory(WithLogging):
                     from langchain_google_genai import ChatGoogleGenerativeAI
                 except ImportError:
                     raise ImportError("Missing package for Google provider. Install it with: pip install langchain-google-genai") from None
-                sampling = {} if model_name.startswith('gemini-3.7') else {
+                sampling = {} if model_name.startswith(_GEMINI_FIXED_SAMPLING_PREFIXES) else {
                     'temperature': temperature,
                     **({'top_k': top_k} if top_k is not None else {}),
                     **({'top_p': top_p} if top_p is not None else {}),
@@ -263,12 +268,9 @@ class LLMFactory(WithLogging):
                     anthropic_api_url=anthropic_url,
                     anthropic_api_key=api_key,
                     default_headers={'api-key': api_key},
-                    temperature=temperature,
                     streaming=settings.llm_streaming,
                     callbacks=self.callbacks,
                     tags=llm_tags,
-                    **({'top_k': top_k} if top_k is not None else {}),
-                    **({'top_p': top_p} if top_p is not None else {}),
                 )
             case _:
                 raise ValueError(f"Unsupported provider: {provider}")
