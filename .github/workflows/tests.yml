@@ -1,0 +1,36 @@
+name: Tests
+
+on:
+    push:
+    pull_request:
+
+permissions:
+    contents: read
+
+concurrency:
+    group: tests-${{ github.ref }}
+    cancel-in-progress: true
+
+jobs:
+    test:
+        name: Unit tests
+        runs-on: ubuntu-latest
+        timeout-minutes: 20
+
+        steps:
+            - uses: actions/checkout@v4
+
+            - name: Set up Python
+              uses: actions/setup-python@v5
+              with:
+                python-version: "3.14"
+                cache: pip
+                cache-dependency-path: pyproject.toml
+
+            - name: Install the package with all extras and pytest
+              run: python -m pip install -e ".[ui,rag,anthropic,google,groq,mistral,ollama,openai]" pytest
+
+            # Includes tests/test_registry_sync.py: fails when llms.yaml or a generated
+            # partial has drifted from registry/.
+            - name: Run the unit tests
+              run: python -m pytest -q

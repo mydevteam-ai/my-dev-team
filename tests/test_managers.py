@@ -257,7 +257,8 @@ class TestBaseManager:
     def test_cleanup_messages_only_keeps_messages_with_ids(self):
         mgr = make_pm()
         m1 = HumanMessage(content='a', id='x1')
-        m2 = HumanMessage(content='b')  # no id
+        m2 = HumanMessage(content='b')
+        m2.id = None  # langchain-core 1.9 assigns an id on construction, so clear it here
         result = mgr._cleanup_messages([m1, m2])
         assert len(result) == 1
 
