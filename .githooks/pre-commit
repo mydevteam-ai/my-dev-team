@@ -1,13 +1,11 @@
 #!/bin/sh
 # Blocks a commit when the generated model registry (config/tools/llms.yaml)
 # or the generated shared prompt partials (config/agents/partials/*.md) have
-# drifted from their sources in the sibling my-dev-team-config checkout.
-# Skips silently when that checkout is absent (CI, other machines).
+# drifted from their sources in registry/ (models.yaml and partials/*.md).
+# The same check runs in the test suite (tests/test_registry_sync.py).
 # Activate once per clone with:
 #   git config core.hooksPath .githooks
 root="$(git rev-parse --show-toplevel)"
-config_repo="$root/../my-dev-team-config"
-[ -f "$config_repo/scripts/sync_models.py" ] || exit 0
 
 # The check needs a Python with PyYAML; a bare `python` on PATH may be a clean
 # system install without it (the hook does not inherit an activated venv).
@@ -32,11 +30,11 @@ if ! python_bin="$(find_python)"; then
 fi
 
 for script in sync_models.py sync_partials.py; do
-    if ! "$python_bin" "$config_repo/scripts/$script" --check; then
+    if ! "$python_bin" "$root/scripts/$script" --check; then
         echo ""
-        echo "pre-commit: generated files are out of sync with the shared config repo."
-        echo "Run: python scripts/$script (in my-dev-team-config) and stage the result,"
-        echo "or fix the source there if a generated file was edited by hand."
+        echo "pre-commit: generated files are out of sync with registry/."
+        echo "Run: python scripts/$script and stage the result,"
+        echo "or fix the source in registry/ if a generated file was edited by hand."
         exit 1
     fi
 done

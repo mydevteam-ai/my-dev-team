@@ -1,6 +1,6 @@
 # GENERATED FILE - do not edit by hand.
-# Source of truth: my-dev-team-config/models.yaml (the shared model registry).
-# Regenerate with: python scripts/sync_models.py (run in my-dev-team-config).
+# Source of truth: registry/models.yaml (the model registry).
+# Regenerate with: python scripts/sync_models.py
 providers:
     groq:
         rpm: 30

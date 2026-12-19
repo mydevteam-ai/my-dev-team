@@ -1,0 +1,756 @@
+# Shared model registry - the single source of truth for every LLM the two
+# apps (my-dev-team and my-dev-team-vs-code) may route to.
+#
+# Do NOT edit the generated files in the consuming repos by hand:
+#   my-dev-team/src/devteam/config/tools/llms.yaml
+#   my-dev-team-vs-code/src/engine/config/models/*.md
+# Edit this file instead and run:  python scripts/sync_models.py
+#
+# Schema and conventions are documented in README.md. In short, per model:
+#   id              stable registry id (also the vs-code file name and model id)
+#   label           user-facing display name
+#   provider        which backend hosts the model (one primary provider)
+#   also_via        optional extra providers serving the same model (Azure mirrors)
+#   via_models      optional provider -> deployment model-name overrides
+#   model           provider-specific model name (Ollama tag or API model id)
+#   context_window  tokens; omit when unknown (consumers then skip window checks)
+#   thinking        Ollama only: whether the reasoning stream is enabled
+#   triage_only     vs-code only: eligible for the triage classifier, never real work
+#   auto_route      false keeps a model pinnable but out of automatic routing
+#   capabilities    unified vocabulary, dense absolute scores in [0, 1]
+#   complexity_fit  score multiplier per task complexity; the unique argmax also
+#                   defines the vs-code tier (low=simple, medium=moderate, high=complex)
+#   pricing         USD per million tokens; 0 for local or provider-free models
+#   notes           prose note, becomes the vs-code .md body
+#
+# Capability scores are curated on one dense scale (the fresher
+# my-dev-team-vs-code convention). Models marked "provisional" in their notes
+# carry estimated scores that have not been verified end-to-end.
+
+version: 1
+
+# Provider-level runtime defaults emitted into my-dev-team's llms.yaml.
+providers:
+    groq:
+        rpm: 30
+
+models:
+    # ------------------------------------------------------------- anthropic
+    # All current Claude models reject temperature/top_p/top_k with a 400, so
+    # both integrations omit the agents' sampling knobs for Anthropic.
+    - id: anthropic-fable
+      label: Claude Fable 5.2 (Anthropic)
+      provider: anthropic
+      model: claude-fable-5-2
+      context_window: 1000000
+      auto_route: false
+      capabilities:
+          reasoning: 1.0
+          code-generation: 1.0
+          code-analysis: 1.0
+          classification: 0.94
+          planning: 1.0
+          fast-utility: 0.3
+          structured-output: 0.98
+          long-context: 1.0
+      complexity_fit: {low: 0.2, medium: 0.7, high: 1.0}
+      pricing: {input: 8.0, output: 40.0}
+      notes: |
+          Anthropic's most capable widely released model for the hardest reasoning,
+          agentic coding and long-horizon planning, with a 1M-token context window.
+          Thinking is always on. It is available for explicit pinning but excluded from
+          Auto because of its premium cost. Requires an Anthropic API key. Capability
+          scores are provisional registry estimates.
+
+    - id: anthropic-opus
+      label: Claude Opus 5.5 (Anthropic)
+      provider: anthropic
+      also_via: [azure-anthropic]
+      model: claude-opus-5-5
+      context_window: 1000000
+      capabilities:
+          reasoning: 0.99
+          code-generation: 0.98
+          code-analysis: 0.98
+          classification: 0.92
+          planning: 0.98
+          fast-utility: 0.45
+          structured-output: 0.96
+          long-context: 0.9
+      complexity_fit: {low: 0.3, medium: 0.8, high: 1.0}
+      pricing: {input: 4.0, output: 20.0}
+      notes: |
+          Anthropic's current Opus and its default model: the strongest auto-routed
+          choice for hard reasoning, multi-step planning and demanding code work, with
+          a 1M-token context window. Thinking cannot be disabled. Slower and paid, so
+          reserve it for the work that benefits. Requires an Anthropic API key.
+          Capability scores are provisional registry estimates.
+
+    - id: anthropic-sonnet
+      label: Claude Sonnet 5.5 (Anthropic)
+      provider: anthropic
+      also_via: [azure-anthropic]
+      model: claude-sonnet-5-5
+      context_window: 1000000
+      capabilities:
+          reasoning: 0.92
+          code-generation: 0.93
+          code-analysis: 0.93
+          classification: 0.92
+          planning: 0.92
+          fast-utility: 0.72
+          structured-output: 0.94
+          long-context: 0.88
+      complexity_fit: {low: 0.7, medium: 1.0, high: 0.8}
+      pricing: {input: 2.0, output: 10.0}
+      notes: |
+          The balanced Anthropic model: speed and capability for everyday coding and
+          agent work at well under Opus cost, with a 1M-token context window. A strong
+          all-round default for planning and code when a cloud model is wanted.
+          Requires an Anthropic API key. Capability scores are provisional registry
+          estimates.
+
+    - id: anthropic-haiku
+      label: Claude Haiku 5.5 (Anthropic)
+      provider: anthropic
+      also_via: [azure-anthropic]
+      model: claude-haiku-5-5
+      context_window: 1000000
+      capabilities:
+          reasoning: 0.8
+          code-generation: 0.8
+          code-analysis: 0.8
+          classification: 0.88
+          planning: 0.78
+          fast-utility: 0.95
+          structured-output: 0.88
+          long-context: 0.88
+      complexity_fit: {low: 1.0, medium: 0.65, high: 0.3}
+      pricing: {input: 0.1, output: 0.5}
+      notes: |
+          Anthropic's fast, low-cost model: quick and reliable for lighter answers and
+          structured decisions when a cloud model is preferred over a local one, now
+          with a 1M-token context window. Prices apply to prompts up to 100K tokens
+          (0.50/2.50 USD per million beyond). Requires an Anthropic API key.
+          Capability scores are provisional registry estimates.
+
+    # ---------------------------------------------------------------- openai
+    - id: openai-gpt63-astra
+      label: GPT-6.3 Astra (OpenAI)
+      provider: openai
+      also_via: [azure-openai]
+      model: gpt-6.3-astra
+      context_window: 1050000
+      auto_route: false
+      capabilities:
+          reasoning: 1.0
+          code-generation: 0.99
+          code-analysis: 0.99
+          classification: 0.94
+          planning: 0.99
+          fast-utility: 0.5
+          structured-output: 0.98
+          long-context: 1.0
+      complexity_fit: {low: 0.2, medium: 0.7, high: 1.0}
+      pricing: {input: 8.0, output: 40.0}
+      notes: |
+          OpenAI's flagship GPT-6 model for complex reasoning and coding, with a
+          1.05M-token context window. It is available for explicit pinning but excluded
+          from Auto because of its premium cost. The OpenAI integration uses the
+          Responses API. Requires an OpenAI API key. Capability scores are provisional
+          registry estimates.
+
+    - id: openai-gpt62-sol
+      label: GPT-6.2 Sol (OpenAI)
+      provider: openai
+      also_via: [azure-openai]
+      model: gpt-6.2-sol
+      context_window: 1050000
+      capabilities:
+          reasoning: 0.97
+          code-generation: 0.97
+          code-analysis: 0.97
+          classification: 0.92
+          planning: 0.96
+          fast-utility: 0.72
+          structured-output: 0.97
+          long-context: 1.0
+      complexity_fit: {low: 0.3, medium: 0.8, high: 1.0}
+      pricing: {input: 2.0, output: 10.0}
+      notes: |
+          OpenAI's GPT-6 tier that balances intelligence and cost: the strongest
+          auto-routed OpenAI choice for reasoning, planning and demanding code work. It
+          has a 1.05M-token context window. The OpenAI integration uses the Responses
+          API. Requires an OpenAI API key. Capability scores are provisional registry
+          estimates.
+
+    - id: openai-gpt61-terra
+      label: GPT-6.1 Terra (OpenAI)
+      provider: openai
+      also_via: [azure-openai]
+      model: gpt-6.1-terra
+      context_window: 1050000
+      capabilities:
+          reasoning: 0.9
+          code-generation: 0.9
+          code-analysis: 0.9
+          classification: 0.9
+          planning: 0.88
+          fast-utility: 0.86
+          structured-output: 0.92
+          long-context: 1.0
+      complexity_fit: {low: 0.8, medium: 1.0, high: 0.7}
+      pricing: {input: 1.0, output: 5.0}
+      notes: |
+          OpenAI's fast, efficient GPT-6 tier, strong at visual reasoning and computer
+          use and a capable mid-cost choice for moderate reasoning and code. It has a
+          1.05M-token context window. The OpenAI integration uses the Responses API.
+          Requires an OpenAI API key. Capability scores are provisional registry
+          estimates.
+
+    - id: openai-gpt6-luna
+      label: GPT-6 Luna (OpenAI)
+      provider: openai
+      also_via: [azure-openai]
+      model: gpt-6-luna
+      context_window: 1050000
+      capabilities:
+          reasoning: 0.82
+          code-generation: 0.82
+          code-analysis: 0.82
+          classification: 0.9
+          planning: 0.8
+          fast-utility: 0.98
+          structured-output: 0.9
+          long-context: 1.0
+      complexity_fit: {low: 1.0, medium: 0.65, high: 0.3}
+      pricing: {input: 0.1, output: 0.5}
+      notes: |
+          OpenAI's efficient GPT-6 tier for cost-sensitive, high-volume workloads and
+          fast utility tasks. It has a 1.05M-token context window. The OpenAI integration
+          uses the Responses API. Requires an OpenAI API key. Capability scores are
+          provisional registry estimates.
+
+    # ---------------------------------------------------------------- google
+    # Gemini 3.8 and Gemini 4 choose their own sampling configuration, so both
+    # integrations omit temperature/top_p/top_k for them.
+    - id: gemini-4-carbon
+      label: Gemini 4 Carbon (Google)
+      provider: google
+      model: gemini-4-carbon
+      context_window: 1048576
+      capabilities:
+          reasoning: 0.99
+          code-generation: 0.98
+          code-analysis: 0.98
+          classification: 0.92
+          planning: 0.98
+          fast-utility: 0.45
+          structured-output: 0.95
+          long-context: 1.0
+      complexity_fit: {low: 0.3, medium: 0.8, high: 1.0}
+      pricing: {input: 4.0, output: 20.0}
+      notes: |
+          Google's most capable reasoning model, for hard coding, math, science and
+          long autonomous agent tasks, with a 1M-token context window. Slower and
+          pricier than Flash, so reserve it for the work that benefits. Requires a
+          Google (Gemini) API key. Capability scores are provisional registry estimates.
+
+    - id: gemini-3-8-flash
+      label: Gemini 3.8 Flash (Google)
+      provider: google
+      model: gemini-3.8-flash
+      context_window: 1048576
+      capabilities:
+          reasoning: 0.94
+          code-generation: 0.94
+          code-analysis: 0.94
+          classification: 0.9
+          planning: 0.93
+          fast-utility: 0.82
+          structured-output: 0.92
+          long-context: 0.97
+      complexity_fit: {low: 0.7, medium: 1.0, high: 0.9}
+      pricing: {input: 1.5, output: 7.5}
+      notes: |
+          Google's most intelligent Flash model, for long-horizon coding, autonomous
+          agents and everyday reasoning, with a roughly 1M-token context window. The
+          registry price is the list price from 2027-01-01 (an introductory 0.75/3.75
+          USD per million applies through 2026-12-31). Requires a Google (Gemini) API
+          key. Capability scores are provisional registry estimates.
+
+    - id: gemini-3-5-flash-lite
+      label: Gemini 3.5 Flash-Lite (Google)
+      provider: google
+      model: gemini-3.5-flash-lite
+      context_window: 1048576
+      capabilities:
+          reasoning: 0.68
+          code-generation: 0.7
+          code-analysis: 0.7
+          classification: 0.86
+          planning: 0.66
+          fast-utility: 0.97
+          structured-output: 0.86
+          long-context: 0.94
+      complexity_fit: {low: 1.0, medium: 0.65, high: 0.3}
+      pricing: {input: 0.3, output: 2.5}
+      notes: |
+          Google's efficient high-volume model for classification, simple transforms,
+          and fast utility work while retaining a roughly 1M-token context window.
+          Requires a Google (Gemini) API key. Capability scores are provisional estimates.
+
+    # ------------------------------------------------------------------- kimi
+    # The whole K2 series retires at the end of December 2026, so only the K3
+    # family is registered.
+    - id: kimi-k31-pro
+      label: Kimi K3.1 Pro (Moonshot AI)
+      provider: kimi
+      model: kimi-k3.1-pro
+      context_window: 1048576
+      capabilities:
+          reasoning: 1.0
+          code-generation: 0.99
+          code-analysis: 0.99
+          classification: 0.93
+          planning: 1.0
+          fast-utility: 0.5
+          structured-output: 0.98
+          long-context: 1.0
+      complexity_fit: {low: 0.25, medium: 0.75, high: 1.0}
+      pricing: {input: null, output: null}
+      notes: |
+          Moonshot AI's newest flagship (Kimi K3.1 Pro) for long-horizon coding, deep
+          reasoning and agentic work, with a 1M-token context window. Reasoning effort
+          defaults to "max" on the API. The integration uses the OpenAI-compatible Chat
+          Completions API and requires a MOONSHOT_API_KEY. Capability scores are
+          provisional registry estimates; pricing is unseeded.
+
+    - id: kimi-k3
+      label: Kimi K3 (Moonshot AI)
+      provider: kimi
+      model: kimi-k3
+      context_window: 1048576
+      capabilities:
+          reasoning: 0.99
+          code-generation: 0.98
+          code-analysis: 0.98
+          classification: 0.92
+          planning: 0.99
+          fast-utility: 0.55
+          structured-output: 0.98
+          long-context: 1.0
+      complexity_fit: {low: 0.6, medium: 1.0, high: 0.85}
+      pricing: {input: null, output: null}
+      notes: |
+          Moonshot AI's previous K3 flagship for coding, knowledge work, reasoning and
+          visual understanding, with a 1M-token context window. Routed to moderate work
+          now that K3.1 Pro covers the hardest tasks. Thinking is always enabled. The integration uses the OpenAI-compatible Chat
+          Completions API and requires a MOONSHOT_API_KEY. Capability scores are
+          provisional registry estimates; pricing is unseeded.
+
+    # ------------------------------------------------------------------ groq
+    - id: groq-gpt-oss-120b
+      label: GPT-OSS 120B (Groq)
+      provider: groq
+      model: openai/gpt-oss-120b
+      context_window: 131072
+      capabilities:
+          reasoning: 0.86
+          code-generation: 0.83
+          code-analysis: 0.83
+          classification: 0.86
+          planning: 0.84
+          fast-utility: 0.92
+          structured-output: 0.86
+          long-context: 0.75
+      complexity_fit: {low: 0.6, medium: 0.9, high: 1.0}
+      pricing: {input: 0.33, output: 0.71}
+      notes: |
+          OpenAI's large open-weight model served on Groq's fast inference: strong
+          all-round reasoning, coding, and structured output at very low latency. A good
+          cloud default when speed matters. Requires a Groq API key.
+
+    - id: groq-gpt-oss-20b
+      label: GPT-OSS 20B (Groq)
+      provider: groq
+      model: openai/gpt-oss-20b
+      context_window: 131072
+      capabilities:
+          reasoning: 0.72
+          code-generation: 0.7
+          code-analysis: 0.7
+          classification: 0.82
+          planning: 0.68
+          fast-utility: 0.97
+          structured-output: 0.82
+          long-context: 0.75
+      complexity_fit: {low: 1.0, medium: 0.65, high: 0.3}
+      pricing: {input: 0.17, output: 0.36}
+      notes: |
+          OpenAI's efficient open-weight model served on Groq's fast inference. It is a
+          low-cost choice for classification, utility work, and lighter reasoning.
+          Requires a Groq API key. Capability scores are provisional estimates.
+
+    - id: groq-qwen38-27b
+      label: Qwen3.8 27B (Groq Preview)
+      provider: groq
+      model: qwen/qwen3.8-27b
+      context_window: 131072
+      auto_route: false
+      capabilities:
+          reasoning: 0.86
+          code-generation: 0.86
+          code-analysis: 0.86
+          classification: 0.86
+          planning: 0.84
+          fast-utility: 0.9
+          structured-output: 0.86
+          long-context: 0.75
+      complexity_fit: {low: 0.6, medium: 1.0, high: 0.8}
+      pricing: {input: 0.8, output: 4.0}
+      notes: |
+          Qwen3.8 27B on Groq's preview endpoint: a fast, capable generalist for
+          reasoning and code. It is pinnable but excluded from Auto while it remains a
+          preview model. Requires a Groq API key. Scores are provisional estimates.
+
+    # ---------------------------------------------------------------- ollama
+    - id: qwen3-8b
+      label: Qwen3 8B (Ollama)
+      provider: ollama
+      model: qwen3:8b
+      context_window: 40960
+      thinking: true
+      capabilities:
+          reasoning: 0.6
+          code-generation: 0.5
+          code-analysis: 0.5
+          classification: 0.8
+          planning: 0.6
+          fast-utility: 0.8
+          structured-output: 0.8
+          long-context: 0.35
+      complexity_fit: {low: 1.0, medium: 0.7, high: 0.4}
+      pricing: {input: 0, output: 0}
+      notes: |
+          Balanced mid-size generalist. Fast, reliable at classification and structured
+          JSON output; the workhorse for routing-style decisions.
+
+    - id: qwen3-14b
+      label: Qwen3 14B (Ollama)
+      provider: ollama
+      model: qwen3:14b
+      context_window: 40960
+      thinking: true
+      capabilities:
+          reasoning: 0.75
+          code-generation: 0.6
+          code-analysis: 0.6
+          classification: 0.85
+          planning: 0.8
+          fast-utility: 0.6
+          structured-output: 0.8
+          long-context: 0.35
+      complexity_fit: {low: 0.6, medium: 1.0, high: 0.7}
+      pricing: {input: 0, output: 0}
+      notes: |
+          Larger generalist with noticeably stronger multi-step reasoning and planning
+          than the 8B, at the cost of latency.
+
+    - id: qwen3-coder
+      label: Qwen3 Coder (Ollama)
+      provider: ollama
+      model: qwen3-coder:30b
+      context_window: 262144
+      thinking: false
+      capabilities:
+          reasoning: 0.7
+          code-generation: 0.9
+          code-analysis: 0.9
+          classification: 0.6
+          planning: 0.7
+          fast-utility: 0.5
+          structured-output: 0.7
+          long-context: 0.9
+      complexity_fit: {low: 0.5, medium: 0.8, high: 1.0}
+      pricing: {input: 0, output: 0}
+      notes: |
+          Code-specialised model. The strongest choice for generating and editing code;
+          slower and less suited to quick routing decisions.
+
+    - id: gemma3-4b
+      label: Gemma 3 4B (Ollama)
+      provider: ollama
+      model: gemma3:4b
+      context_window: 128000
+      thinking: false
+      capabilities:
+          reasoning: 0.3
+          code-generation: 0.3
+          code-analysis: 0.3
+          classification: 0.6
+          planning: 0.3
+          fast-utility: 1
+          structured-output: 0.5
+          long-context: 0.75
+      complexity_fit: {low: 1.0, medium: 0.4, high: 0.2}
+      pricing: {input: 0, output: 0}
+      notes: |
+          Small, very fast generalist. Good enough for quick label-style decisions when
+          latency matters most; weak at multi-step reasoning and code.
+
+    # -------------------------------------------------------------- llamacpp
+    - id: llamacpp-local
+      label: Qwen2.5 Coder 1.5B (llama.cpp)
+      provider: llamacpp
+      model: ggml-org/Qwen2.5-Coder-1.5B-Instruct-Q8_0-GGUF
+      context_window: 32768
+      triage_only: true
+      capabilities:
+          reasoning: 0.4
+          code-generation: 0.5
+          code-analysis: 0.5
+          classification: 0.7
+          planning: 0.4
+          fast-utility: 0.85
+          structured-output: 0.7
+          long-context: 0.3
+      complexity_fit: {low: 1.0, medium: 0.3, high: 0.1}
+      pricing: {input: 0, output: 0}
+      notes: |
+          A small Qwen2.5-Coder model served locally by `llama-server` (llama.cpp) over its
+          OpenAI-compatible endpoint - no Ollama install required. At 1.5B it is fast and
+          cheap, fit for the lightweight triage/classification role but not for real work.
+
+          It is marked `triageOnly`, so Auto only ever routes the internal triage step to
+          it - never the planner, answerer, or executor, even when no other model is
+          available (those then fail with a "no model" hint rather than doing real work on
+          a 1.5B model). To use it for actual work anyway, pin it explicitly with
+          `myDevTeam.model` set to `llamacpp-local` or `provider:llamacpp`; a pin always
+          wins over the `triageOnly` guard.
+
+          The `model` field is the id sent to `llama-server`; it matches what the server
+          advertises at `/v1/models` for the `-hf ggml-org/Qwen2.5-Coder-1.5B-Instruct-Q8_0-GGUF`
+          launch. In its usual single-model mode the server answers regardless of the name,
+          so change this if you serve a different model.
+
+    # -------------------------------------------------------------- deepseek
+    - id: deepseek-v4-pro
+      label: DeepSeek V4 Pro (DeepSeek)
+      provider: deepseek
+      model: deepseek-v4-pro
+      context_window: 1048576
+      capabilities:
+          reasoning: 0.95
+          code-generation: 0.92
+          code-analysis: 0.92
+          classification: 0.9
+          planning: 0.94
+          fast-utility: 0.45
+          structured-output: 0.88
+          long-context: 0.9
+      complexity_fit: {low: 0.6, medium: 1.0, high: 0.9}
+      pricing: {input: 1.32, output: 3.96}
+      notes: |
+          DeepSeek's highest-performance model (DeepSeek-V4-Pro): deeper reasoning and
+          stronger code for hard multi-step problems, with a 1M-token context window.
+          Supports both non-thinking and thinking (default) modes. Costs more and runs
+          slower than DeepSeek Flash, so reserve it for work that benefits. The registry
+          price is the peak rate; off-peak hours bill half. Requires a DeepSeek API key.
+
+    - id: deepseek-flash
+      label: DeepSeek V4.1 Flash (DeepSeek)
+      provider: deepseek
+      model: deepseek-flash
+      context_window: 1048576
+      capabilities:
+          reasoning: 0.9
+          code-generation: 0.91
+          code-analysis: 0.91
+          classification: 0.88
+          planning: 0.89
+          fast-utility: 0.78
+          structured-output: 0.88
+          long-context: 0.9
+      complexity_fit: {low: 1.0, medium: 0.8, high: 0.6}
+      pricing: {input: 0.3, output: 1.2}
+      notes: |
+          DeepSeek's fast, low-cost model, served under the stable `deepseek-flash` name
+          (currently DeepSeek-V4.1-Flash-1214): strong coding, agentic work and
+          all-round reasoning at a very low price, with a 1M-token context window. The
+          legacy `deepseek-v4-flash` name is now only an alias. The registry price is
+          the peak rate; off-peak hours bill half. Requires a DeepSeek API key.
+
+    # ------------------------------------------------------------------- zai
+    - id: zai-glm-5-4
+      label: GLM-5.4 (Z.AI)
+      provider: zai
+      model: glm-5.4
+      context_window: 1000000
+      capabilities:
+          reasoning: 0.96
+          code-generation: 0.97
+          code-analysis: 0.97
+          classification: 0.9
+          planning: 0.95
+          fast-utility: 0.45
+          structured-output: 0.9
+          long-context: 0.96
+      complexity_fit: {low: 0.4, medium: 0.9, high: 1.0}
+      pricing: {input: 1.4, output: 4.4}
+      notes: |
+          Z.AI's flagship GLM-5.4: long-horizon agentic coding, large-scale software
+          engineering and ultra-long-chain reasoning, with a 1M-token context window for
+          project-level work. Thinking is always enabled. Reserve it for hard, code-heavy tasks. Requires a
+          Z.AI API key. Capability scores are provisional registry estimates.
+
+    - id: zai-glm-4-7-flash
+      label: GLM-4.7-Flash (Z.AI)
+      provider: zai
+      model: glm-4.7-flash
+      context_window: 200000
+      capabilities:
+          reasoning: 0.86
+          code-generation: 0.88
+          code-analysis: 0.88
+          classification: 0.87
+          planning: 0.85
+          fast-utility: 0.82
+          structured-output: 0.86
+          long-context: 0.85
+      complexity_fit: {low: 1.0, medium: 0.7, high: 0.4}
+      pricing: {input: 0, output: 0}
+      notes: |
+          Z.AI's lightweight, free GLM-4.7-Flash: a fast, low-latency member of the
+          GLM-4.7 family with a 200K-token context window. Strong all-round coding and
+          reasoning when cost and speed matter more than peak capability. Requires a Z.AI
+          API key.
+
+    # ------------------------------------------------------------------ grok
+    - id: grok-4-3
+      label: Grok 4.3 (xAI)
+      provider: grok
+      model: grok-4.3
+      context_window: 1000000
+      capabilities:
+          reasoning: 0.97
+          code-generation: 0.94
+          code-analysis: 0.94
+          classification: 0.9
+          planning: 0.95
+          fast-utility: 0.45
+          structured-output: 0.92
+          long-context: 0.85
+      complexity_fit: {low: 0.7, medium: 1.0, high: 0.85}
+      pricing: {input: 1.25, output: 2.5}
+      notes: |
+          xAI's cost-efficient frontier model for reasoning, planning, code, and very
+          large inputs, with a 1M-token context window. Requires an xAI API key.
+          Capability scores are provisional registry estimates.
+
+    - id: grok-4-7
+      label: Grok 4.7 (xAI)
+      provider: grok
+      model: grok-4.7
+      context_window: 500000
+      capabilities:
+          reasoning: 0.99
+          code-generation: 0.98
+          code-analysis: 0.98
+          classification: 0.92
+          planning: 0.98
+          fast-utility: 0.62
+          structured-output: 0.96
+          long-context: 0.94
+      complexity_fit: {low: 0.3, medium: 0.8, high: 1.0}
+      pricing: {input: 2.0, output: 6.0}
+      notes: |
+          xAI's strongest Grok tier for difficult reasoning, long-horizon planning, and
+          demanding code work, with a 500K-token context window. Prompts of 200K tokens
+          or more bill at double rates. Requires an xAI API key. Capability scores are provisional registry estimates.
+
+    # --------------------------------------------------------------- mistral
+    - id: mistral-large
+      label: Mistral Large 4 (Mistral)
+      provider: mistral
+      model: mistral-large-4-0
+      context_window: 1000000
+      capabilities:
+          reasoning: 0.92
+          code-generation: 0.93
+          code-analysis: 0.93
+          classification: 0.88
+          planning: 0.92
+          fast-utility: 0.7
+          structured-output: 0.9
+          long-context: 0.9
+      complexity_fit: {low: 0.4, medium: 0.9, high: 1.0}
+      pricing: {input: 0.7, output: 2.1}
+      notes: |
+          Mistral's most capable model: an open-weight hybrid instruct and reasoning
+          model for agentic coding, planning and reasoning, with a 1M-token context
+          window. It replaces Mistral Medium 3.5 (deprecated) and Codestral (retiring
+          2026-12-31). Requires a Mistral API key. Capability scores are provisional
+          registry estimates.
+
+    - id: mistral-5-flash
+      label: Mistral 5 Flash (Mistral Preview)
+      provider: mistral
+      model: mistral-5-flash
+      context_window: 1000000
+      auto_route: false
+      capabilities:
+          reasoning: 0.9
+          code-generation: 0.92
+          code-analysis: 0.92
+          classification: 0.88
+          planning: 0.9
+          fast-utility: 0.8
+          structured-output: 0.88
+          long-context: 0.9
+      complexity_fit: {low: 0.6, medium: 1.0, high: 0.8}
+      pricing: {input: null, output: null}
+      notes: |
+          Mistral's open-weight MoE model for agentic and coding workloads, with a
+          1M-token context window. It is pinnable but excluded from Auto while it
+          remains a public preview. Requires a Mistral API key. Capability scores are
+          provisional; pricing is unseeded.
+
+    - id: mistral-small
+      label: Mistral Small 4 (Mistral)
+      provider: mistral
+      model: mistral-small-2603
+      context_window: 256000
+      capabilities:
+          reasoning: 0.65
+          code-generation: 0.65
+          code-analysis: 0.65
+          classification: 0.8
+          planning: 0.62
+          fast-utility: 0.9
+          structured-output: 0.8
+          long-context: 0.75
+      complexity_fit: {low: 1.0, medium: 0.6, high: 0.3}
+      pricing: {input: 0.15, output: 0.6}
+      notes: |
+          Mistral's fast, low-cost tier: quick utility work and structured decisions.
+          Requires a Mistral API key. Capability scores are provisional registry
+          estimates.
+
+# Compound (pseudo) providers exist only in my-dev-team's llms.yaml: each
+# member is copied from its registry entry with an explicit provider field, so
+# the factory dispatches to the real backend. Members reference registry ids.
+compound_providers:
+    free:
+        description: 'compound: groq free tier + ollama local models'
+        members:
+            - groq-gpt-oss-120b
+            - groq-gpt-oss-20b
+            - qwen3-coder
+
+# LiteLLM model-name aliases, passed through into my-dev-team's llms.yaml
+# for cost tracking.
+aliases:
+    'google_genai/*': 'gemini/*'
+    'google_vertexai/*': 'vertex_ai/*'
+    'groq/compound': 'openai/gpt-oss-120b'

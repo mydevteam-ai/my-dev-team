@@ -16,8 +16,8 @@ two, and a small local model collects most of them.
 A newly registered model needs no steering config - its capability scores in
 the shared registry decide automatically. The thresholds sit just above where
 the frontier models score; edit them here to retune the split. The rule texts
-are app-local code for now, like vs-code's - moving them into the shared
-my-dev-team-config library is TODO 1.6.
+are app-local code for now - moving them into registry/ next to the shared
+partials is TODO 1.6.
 """
 
 STEERING_HEADER = '## Model-specific guidance'

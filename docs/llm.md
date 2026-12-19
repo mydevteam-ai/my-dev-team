@@ -2,14 +2,14 @@
 
 This page lists all providers and models configured in `config/tools/llms.yaml`.
 
-`llms.yaml` is a **generated file**: the source of truth is the shared model
-registry `models.yaml` in the sibling `my-dev-team-config` repository, which
-also generates the model catalogue of `my-dev-team-vs-code`. To add or change
-a model, edit the registry there and run `python scripts/sync_models.py` - see
-that repo's README for the schema. Never edit `llms.yaml` by hand. A committed
-pre-commit hook (`.githooks/pre-commit`, activate once with
-`git config core.hooksPath .githooks`) blocks commits while the generated file
-is stale; it skips silently on machines without the config checkout.
+`llms.yaml` is a **generated file**: the source of truth is the model
+registry [`registry/models.yaml`](../registry/models.yaml). To add or change a
+model, edit the registry and run `python scripts/sync_models.py` - see
+[registry/README.md](../registry/README.md) for the schema. Never edit
+`llms.yaml` by hand. The test suite (`tests/test_registry_sync.py`) fails
+while the generated file is stale, and a committed pre-commit hook
+(`.githooks/pre-commit`, activate once with
+`git config core.hooksPath .githooks`) blocks such a commit.
 
 The **Verified** column is updated manually when integration tests pass for that model. A blank cell means the model has not yet been tested end-to-end.
 
@@ -372,6 +372,6 @@ Independently of throttling, a rate-limited call (HTTP 429) is retried automatic
 
 ## Adding models
 
-`llms.yaml` is generated - do not edit it by hand. To add a model, add an entry to `models.yaml` in the `my-dev-team-config` repository (unified capability scores plus a `complexity_fit` block, see that repo's README) and run `python scripts/sync_models.py` there. Then add a row to the table above with an empty Verified cell. Mark Verified once integration tests confirm the model works end-to-end with the full agent workflow.
+`llms.yaml` is generated - do not edit it by hand. To add a model, add an entry to `registry/models.yaml` (unified capability scores plus a `complexity_fit` block, see [registry/README.md](../registry/README.md)) and run `python scripts/sync_models.py`. Then add a row to the table above with an empty Verified cell. Mark Verified once integration tests confirm the model works end-to-end with the full agent workflow.
 
 To add an entirely new provider, add a `case` block in `LLMFactory._instantiate()` in `src/devteam/utils/llm_factory.py`, add the provider to `DEVTEAM_PROVIDERS` in the sync script, and add a new section on this page.
